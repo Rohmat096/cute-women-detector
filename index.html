@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuteness Detector</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body class="bg-[#FFF5F7] min-h-screen flex items-center justify-center p-6 overflow-hidden relative">
+
+    <div id="background-decor" class="absolute inset-0 pointer-events-none opacity-20"></div>
+
+    <div id="main-card" class="w-full max-w-md glass-card rounded-[40px] p-8 shadow-[0_20px_50px_rgba(255,182,193,0.3)] relative z-10 text-center transition-all duration-500"></div>
+
+    <script>
+        const card = document.getElementById('main-card');
+        const decor = document.getElementById('background-decor');
+
+        let stage = 'welcome';
+        let step = 0;
+
+        function createBackground() {
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'absolute animate-pulse';
+                heart.style.top = `${Math.random() * 100}%`;
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.animationDelay = `${Math.random() * 2}s`;
+                heart.innerHTML = `<i data-lucide="heart" fill="#FFB6C1" color="transparent" size="${Math.random() * 20 + 10}"></i>`;
+                decor.appendChild(heart);
+            }
+            lucide.createIcons();
+        }
+
+        function render() {
+            let html = '';
+
+            if (stage === 'welcome') {
+                html = `
+                    <div class="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+                        <div class="w-24 h-24 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                            <i data-lucide="sparkles" class="text-pink-500" size="40"></i>
+                        </div>
+                        <h1 class="text-3xl font-bold text-gray-800">
+                            Cuteness Detector <br/>
+                            <span class="text-pink-500">from someone you know</span>
+                        </h1>
+                        <p class="text-gray-500">
+                            A special detector made only for ℒ𝒾𝓃𝒹𝒶.
+                        </p>
+                        <button 
+                            onclick="startFinding()"
+                            class="w-full bg-pink-500 hover:bg-pink-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-pink-200 transition-all transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
+                        >
+                            Start Searching <i data-lucide="zap" size="18"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            else if (stage === 'step1') {
+                html = `
+                    <div class="space-y-6 animate-in fade-in">
+                        <h2 class="text-2xl font-semibold text-gray-700">Hmm... there's someone around here...</h2>
+                        <button 
+                            onclick="nextStep()"
+                            class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-2xl font-bold shadow-md transition-all"
+                        >
+                            Keep Searching
+                        </button>
+                    </div>
+                `;
+            }
+
+            else if (stage === 'step2') {
+                html = `
+                    <div class="space-y-6 animate-in fade-in">
+                        <h2 class="text-2xl font-semibold text-gray-700">Getting closer... somewhere around here.</h2>
+                        <button 
+                            onclick="nextStep()"
+                            class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-2xl font-bold shadow-md transition-all"
+                        >
+                            Keep Searching
+                        </button>
+                    </div>
+                `;
+            }
+
+            else if (stage === 'final') {
+                html = `
+                    <div class="space-y-6 animate-in zoom-in duration-700 relative">
+
+                        <!-- Floating emojis 🥰💖 -->
+                        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                            ${Array(14).fill(0).map(() => `
+                                <div class="absolute animate-float"
+                                    style="
+                                        top: ${Math.random() * 100}%;
+                                        left: ${Math.random() * 100}%;
+                                        font-size: ${Math.random() * 20 + 18}px;
+                                        opacity: 0.85;
+                                        animation-duration: ${Math.random() * 3 + 3}s;
+                                    ">
+                                    ${Math.random() > 0.5 ? '🥰' : '💖'}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <h1 class="text-3xl font-black text-pink-600 relative z-10">Found who's cuteness, it's you!!</h1>
+                        <div class="text-6xl animate-bounce relative z-10">😙</div>
+
+                        <div class="bg-pink-50 p-4 rounded-2xl text-pink-700 italic text-sm leading-relaxed relative z-10">
+                            "Honestly... I really like you a lot.  
+                            And you're insanely cute.  
+                            Want to read more? Press the button below."
+                        </div>
+
+                        <button 
+                            onclick="stage='story'; render();"
+                            class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-2xl font-bold shadow-md transition-all relative z-10"
+                        >
+                            Wanna read more?
+                        </button>
+                    </div>
+                `;
+            }
+
+            else if (stage === 'story') {
+                html = `
+                    <div class="space-y-6 animate-in fade-in duration-700 relative">
+
+                        <!-- Floating emojis 🥰💖 -->
+                        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                            ${Array(16).fill(0).map(() => `
+                                <div class="absolute animate-float"
+                                    style="
+                                        top: ${Math.random() * 100}%;
+                                        left: ${Math.random() * 100}%;
+                                        font-size: ${Math.random() * 20 + 16}px;
+                                        opacity: 0.85;
+                                        animation-duration: ${Math.random() * 3 + 3}s;
+                                    ">
+                                    ${Math.random() > 0.5 ? '🥰' : '💖'}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <h1 class="text-2xl font-black text-pink-600 relative z-10">A little something I want to tell you…</h1>
+
+                        <div class="bg-[#FFE4EC] p-5 rounded-2xl text-pink-700 leading-relaxed shadow-md text-sm space-y-3 relative z-10">
+                            <p>To be honest… I used to like people easily. But everything changed when I met you.</p>
+                            <p>You’re the first person who ever made me lose sleep. The first person who made me not want to go home.</p>
+                            <p>Normally, I leave school at 3:30 PM—earlier than everyone else—because I have extra classes. But if you were at my school, I would go home at the same time as you every single day.</p>
+                            <p>On my second day here, I couldn’t sleep for almost an hour because I kept thinking about you. I don’t even know why.</p>
+                            <p>There are many pretty girls at my school, but you feel different. You’re unbelievably cute. No matter what you wear, no matter how you act, you’re always cute to me.</p>
+                            <p>I don’t know if you have a boyfriend, but what I do know is… you are insanely, unbelievably, ridiculously cute.</p>
+                            <p>And I’m not here to ask you to be my girlfriend. I don’t even care whether you like me back or not. I just wanted to tell you… you’re really, really cute.(Fun fact: The day that I search "What is the meaning of "LOWKEY"" I've planned to ask you so I gotta look dumb first and then I gonna ask you, but you've answer me first I'll never foret that day)</p>
+
+                            <div class="mt-4 p-3 bg-white rounded-xl text-center font-bold text-pink-600 shadow">
+                                “THANK YOU FOR MAKING MY DAYS!! I’LL NEVER FORGET YOU!!”
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function startFinding() {
+            stage = 'step1';
+            render();
+        }
+
+        function nextStep() {
+            if (stage === 'step1') stage = 'step2';
+            else if (stage === 'step2') stage = 'final';
+            render();
+        }
+
+        createBackground();
+        render();
+    </script>
+
+</body>
+</html>
